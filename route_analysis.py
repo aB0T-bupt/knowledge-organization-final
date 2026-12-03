@@ -33,11 +33,11 @@ def route_ranker(graph, kg):
         routes = []
         for row in rows:
             start, first, change, second, arrival, _ = row
-            access = paths_from(first, start).get(change)
-            onward = paths_from(second, change).get(arrival)
-            if access and onward:
-                routes.append((*row, len(access) + len(onward) - 2, access, onward))
-        return sorted(routes, key=lambda row: (row[0], row[6], row[5], row[2], row[:6]))
+            access = paths_from(first, start).get(change or arrival)
+            onward = paths_from(second, change).get(arrival) if change else ()
+            if access and (onward or not change):
+                routes.append((*row, len(access) - 1 + (len(onward) - 1 if onward else 0), access, onward))
+        return sorted(routes, key=lambda row: (row[0], bool(row[2]), row[6], row[5], row[2], row[:6]))
 
     return rank
 

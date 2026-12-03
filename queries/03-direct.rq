@@ -1,0 +1,9 @@
+PREFIX kg: <https://w3id.org/beijing-metro-course/schema/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?startName ?firstLine ?arrivalName ?attractionName WHERE {
+  ?start a kg:Station ; rdfs:label ?startName ; kg:onLine ?line .
+  ?arrival kg:onLine ?line ; rdfs:label ?arrivalName .
+  ?attraction kg:servedBy ?arrival ; rdfs:label ?attractionName .
+  ?line rdfs:label ?firstLine .
+}

@@ -202,6 +202,40 @@ def main():
         render_result(output / f"{stem}.html", rows, len(reloaded), station_order)
         print(f"{stem}: {len(rows)} rows")
 
+    direct_query = (ROOT / "queries/03-direct.rq").read_text(encoding="utf-8")
+    direct = [(start, line, "", "", arrival, name)
+              for start, line, arrival, name in (
+                  tuple(map(str, row)) for row in reloaded.query(direct_query))]
+    transfer_query = (ROOT / "queries/02-one-transfer.rq").read_text(encoding="utf-8")
+    transfer_query = re.sub(r"^  VALUES .*\n", "", transfer_query, count=1, flags=re.M)
+    transfer_query, removed = re.subn(
+        r"^  FILTER NOT EXISTS \{.*?^  \}\n", "", transfer_query, count=1, flags=re.M | re.S)
+    assert removed == 1
+    candidates = [tuple(map(str, row)) for row in reloaded.query(transfer_query)]
+    explorer["destination"] = rank(direct + candidates)
+    evidence = {}
+    for statement in reloaded.subjects(RDF.predicate, KG.servedBy):
+        attraction = reloaded.value(statement, RDF.subject)
+        stop = reloaded.value(statement, RDF.object)
+        source = str(reloaded.value(statement, DCTERMS.source))
+        name, arrival = (str(reloaded.value(node, RDFS.label)) for node in (attraction, stop))
+        note = "前往午门入口" if name == "故宫博物院" else ""
+        evidence.setdefault(name, {})[arrival] = [source, note]
+    explorer["evidence"] = evidence
+    temple = [row for row in explorer["destination"]
+              if row[0] == "北京站" and row[5] == "天坛公园"]
+    assert [(row[2], row[4], row[6]) for row in temple] == [
+        ("崇文门", "天坛东门", 3), ("前门", "天桥", 4),
+        ("雍和宫", "天坛东门", 13), ("鼓楼大街", "天桥", 15),
+    ]
+    palace = [row for row in explorer["destination"]
+              if row[0] == "王府井" and row[5] == "故宫博物院"]
+    assert {row[4] for row in palace if not row[2]} == {"天安门东", "天安门西"}
+    mixed = [row for row in explorer["destination"]
+             if row[0] == "北京站" and row[5] == "前门大街"]
+    assert mixed and not mixed[0][2] and any(row[2] for row in mixed)
+    assert all(row[4] in evidence[row[5]] for row in explorer["destination"])
+
     explorer['lines'] = [(label, sequence.split()) for _, label, _, sequence in lines]
     (output / 'network-data.js').write_text('window.metro = ' + json.dumps(explorer, ensure_ascii=False) + ';\n', encoding='utf-8')
     first, second = results.values()
