@@ -49,3 +49,8 @@ footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid #888578; col
 .filters select, .filters input { margin-left: 6px; padding: 8px; max-width: 100%; color: inherit; background: #f8f4e9; border: 1px solid #888578; font: inherit; }
 #summary { margin-bottom: 14px; }
 #matches { --route: #aa382d; }
+
+.route-ranking { list-style: none; margin: 0; padding: 0; border-left: 5px solid #aa382d; }
+.route-ranking li { padding: 6px 14px; border-bottom: 1px solid #d2cabb; }
+.route-ranking summary { cursor: pointer; font-weight: 700; }
+.route-ranking p { margin: 4px 0 0 18px; color: #59584e; }

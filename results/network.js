@@ -56,10 +56,22 @@ function showResults() {
     for (const stop of order) {
       if (byStop.has(stop)) addRow(list, stop, byStop.get(stop).join("、"));
     }
-    summary.textContent = `${rows.length} 个景点 · ${byStop.size} 个下车站`;
+    summary.textContent = `${rows.length} 个景点与下车站组合 · ${byStop.size} 个下车站`;
   } else {
-    for (const [, first, change, second, arrival, name] of rows) {
-      addRow(list, name, `${first} → ${change}换乘 → ${second} → ${arrival}下车`);
+    list.className = "route-ranking";
+    for (const [, first, change, second, arrival, name, count, access, onward] of rows) {
+      const item = document.createElement("li");
+      const details = document.createElement("details");
+      const title = document.createElement("summary");
+      title.textContent = count + " 站 · " + name + " · " + change + "换乘 · " + arrival + "下车";
+      details.append(title);
+      for (const [service, stops] of [[first, access], [second, onward]]) {
+        const path = document.createElement("p");
+        path.textContent = service + " · " + stops.join(" → ");
+        details.append(path);
+      }
+      item.append(details);
+      list.append(item);
     }
     summary.textContent = `${rows.length} 个方案 · ${new Set(rows.map(row => row[5])).size} 个景点`;
   }

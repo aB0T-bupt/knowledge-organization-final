@@ -26,24 +26,17 @@ def line_index(rows, station_order):
 
 
 def transfer_boards(rows):
-    by_transfer = defaultdict(list)
-    for _, _, transfer, second, arrival, attraction in rows:
-        by_transfer[transfer, second].append((arrival, attraction))
-    boards = []
-    for (transfer, second), places in by_transfer.items():
-        number = second.split("号", 1)[0]
-        destinations = "".join(
-            f'<li><span class="arrival">{escape(arrival)}</span>'
-            f'<span>{escape(attraction)}</span></li>'
-            for arrival, attraction in places
-        )
-        boards.append(f'<article class="board line-{escape(number)}">'
-                      f'<h3>{escape(transfer)} <span aria-hidden="true">→</span>'
-                      f'{line_sign(second)}</h3>'
-                      f'<ul class="destinations">{destinations}</ul></article>')
-    return ('<div class="section-head"><h2>北京站出发 · 首乘 ' +
-            line_sign(rows[0][1]) + f'</h2><span>{len(by_transfer)} 个换乘站</span></div>'
-            '<div class="boards">' + "".join(boards) + "</div>")
+    entries = []
+    for _, first, change, second, arrival, attraction, count, access, onward in rows:
+        title = f"{count} 站 · {attraction} · {change}换乘 · {arrival}下车"
+        first_path = escape(first + " · " + " → ".join(access))
+        second_path = escape(second + " · " + " → ".join(onward))
+        expanded = ' open' if arrival == '天坛东门' and attraction == '天坛公园' else ''
+        entries.append(f'<li><details{expanded}><summary>{escape(title)}</summary>'
+                       f'<p>{first_path}</p><p>{second_path}</p></details></li>')
+    return ('<div class="section-head"><h2>按乘车站数排序</h2>'
+            '<span>展开查看两段途经站</span></div>'
+            '<ol class="route-ranking">' + "".join(entries) + '</ol>')
 
 
 def render_result(path, rows, graph_size, station_order):
