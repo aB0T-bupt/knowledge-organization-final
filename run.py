@@ -18,6 +18,13 @@ ID = Namespace("https://w3id.org/beijing-metro-course/id/")
 METRO = URIRef("https://maps.gaode.com/ssr/subway/beijing-1100")
 T1_SOURCE = URIRef("https://www.mtr.bj.cn/service/line/distable/Yizhuang%20T1%20Line.html")
 SOURCES = {
+    "metro-tour": URIRef("https://japanese.beijing.gov.cn/specials/beijinglifeonthesubway/"),
+    "shougang": URIRef("https://english.beijing.gov.cn/specials/greenway2026/mbldwhdk/202606/t20260610_4694455.html"),
+    "shougang-east": URIRef("https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202509/t20250910_4197917.html"),
+    "moshikou": URIRef("https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202402/t20240215_3561787.html"),
+    "universal": URIRef("https://www.universalbeijingresort.com/zh_CN/ubrbasepage/ruhedaoda"),
+    "fragrant": URIRef("https://gygl.beijing.gov.cn/mlgy/mlgy_lsmy/202305/t20230505_3087852.html"),
+    "botanical": URIRef("https://gzw.beijing.gov.cn/yggq/qydt/202503/t20250318_4036903.html"),
     "palace": URIRef("https://www.dpm.org.cn/Visit.html"),
     "guide": URIRef("https://focacsummit.mfa.gov.cn/hyfw/201807/t20180712_5860770.htm"),
     "rail-guide": URIRef("https://zdzqgw.beijing.gov.cn/zqfw/cxzn/202310/t20231012_3275952.html"),
@@ -188,6 +195,11 @@ def main():
         key = 'index' if stem.startswith('01') else 'transfer'
         explorer[key] = [tuple(map(str, row)) for row in reloaded.query(all_query)]
         if key == "transfer":
+            with (output / "02-one-transfer-sparql.csv").open(
+                    "w", newline="", encoding="utf-8-sig") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(columns[:6])
+                writer.writerows(rows)
             rows = rank(rows)
             explorer[key] = rank(explorer[key])
         results[stem] = rows
@@ -239,7 +251,8 @@ def main():
     explorer['lines'] = [(label, sequence.split()) for _, label, _, sequence in lines]
     (output / 'network-data.js').write_text('window.metro = ' + json.dumps(explorer, ensure_ascii=False) + ';\n', encoding='utf-8')
     first, second = results.values()
-    assert entities["Line"] == 28 and len(first) == 11
+    assert entities["Line"] == 28 and entities["Attraction"] == 35
+    assert len({row[0] for row in explorer["index"]}) >= 16
     print("Transfer destinations:", len({row[5] for row in second}))
     assert ("1号线八通线", "天安门东", "故宫博物院") in first
     assert ("北京站", "2号线", "崇文门", "5号线", "天坛东门", "天坛公园") in [row[:6] for row in second]

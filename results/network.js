@@ -83,6 +83,14 @@ function showResults() {
         path.textContent = service + " · " + stops.join(" → ");
         details.append(path);
       }
+      if (change === "巴沟" && [first, second].includes("西郊线")) {
+        const interchange = document.createElement("p");
+        const notice = document.createElement("a");
+        notice.href = "https://jtw.beijing.gov.cn/xxgk/xwfbh/201912/t20191209_1007565.html";
+        notice.textContent = "巴沟换乘需出站，经过非付费区";
+        interchange.append(notice);
+        details.append(interchange);
+      }
       const [source, note] = evidence[name][arrival];
       const citation = document.createElement("p");
       if (note) {

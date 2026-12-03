@@ -48,7 +48,14 @@ def write_validation(path, graph, kg, index, candidates, counts, links):
     top = max(station_lines.values())
     top_stations = sorted(str(graph.value(station, RDFS.label))
                           for station, count in station_lines.items() if count == top)
-    eligible_lines = {row[0] for row in index}
+    attractions_by_line = defaultdict(set)
+    for line, _, attraction in index:
+        attractions_by_line[line].add(attraction)
+    covered = sum(bool(attractions) for attractions in attractions_by_line.values())
+    all_lines = sorted(str(graph.value(line, RDFS.label))
+                       for line in graph.subjects(RDF.type, kg.Line))
+    coverage_rows = "\n".join(f"| {line} | {len(attractions_by_line[line])} |"
+                               for line in all_lines)
     degree_rows = "\n".join(f"| {degree} | {count} |"
                             for degree, count in sorted(transfer_counts.items()))
     temple = [row for row in candidates if row[5] == "天坛公园" and row[4] == "天坛东门"]
@@ -64,7 +71,7 @@ def write_validation(path, graph, kg, index, candidates, counts, links):
 | 业务关系 | {sum(links.values())} |
 | 景点与下车站组合 | {links['servedBy']} |
 | 换乘站 | {sum(transfer_counts.values())} |
-| 覆盖精选景点的线路 | {len(eligible_lines)} / {counts['Line']} |
+| 覆盖精选景点的线路 | {covered} / {counts['Line']} |
 | RDF 三元组 | {len(graph)} |
 
 换乘站按同一站实体关联至少两条服务线路统计。连接线路最多的站为 **{top} 条**，包括 {'、'.join(top_stations)}。
@@ -72,6 +79,14 @@ def write_validation(path, graph, kg, index, candidates, counts, links):
 | 接入线路数 | 换乘站数 |
 | ---: | ---: |
 {degree_rows}
+
+## 景点覆盖
+
+扩充前有 7 条线路关联景点。每条线路按可在该线路下车到达的不同景点去重。同一景点可以计入多条线路。0 表示该线路的站点暂无已核实的景点条目。
+
+| 线路 | 已收录景点数 |
+| --- | ---: |
+{coverage_rows}
 
 ## 北京站至天坛东门的方案比较
 
